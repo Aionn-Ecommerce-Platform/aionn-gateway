@@ -1,0 +1,32 @@
+# Initial gateway route inventory scaffold.
+# Phase 1 replaces this with the real Spring Cloud Gateway route config,
+# generated from the 72 monolith controller mappings and verified by route-parity.
+routes:
+  - id: api-v1
+    uri: lb://aionn-services
+    predicates:
+      - Path=/api/v1/**
+  - id: ucp-well-known
+    uri: lb://aionn-ucp
+    predicates:
+      - Path=/.well-known/ucp
+  - id: ucp-v1
+    uri: lb://aionn-ucp
+    predicates:
+      - Path=/ucp/v1/**
+  - id: ucp-mcp
+    uri: lb://aionn-ucp
+    predicates:
+      - Path=/ucp/mcp
+  - id: ucp-schemas
+    uri: lb://aionn-ucp
+    predicates:
+      - Path=/ucp/schemas/**
+  - id: ucp-catalog
+    uri: lb://aionn-ucp
+    predicates:
+      - Path=/ucp/catalog/**
+  - id: chat-ws
+    uri: lb://aionn-chat-service
+    predicates:
+      - Path=/ws/chat/**
