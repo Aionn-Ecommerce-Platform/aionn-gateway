@@ -1,6 +1,91 @@
+server:
+  port: ${SERVER_PORT:8080}
+
 spring:
   application:
     name: aionn-gateway
+  config:
+    import: classpath:gateway-routes.yml
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 30s
+  codec:
+    max-in-memory-size: 4MB
 
-server:
-  port: 8080
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    register-with-eureka: ${EUREKA_REGISTER:true}
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+
+aionn:
+  gateway:
+    security:
+      enabled: ${GATEWAY_AUTH_ENABLED:true}
+      issuer: ${IDENTITY_JWT_ISSUER:aionn-identity}
+      secret: ${GATEWAY_JWT_SECRET:}
+      public-path-patterns:
+        - /ucp/**
+        - /.well-known/ucp
+        - /ws/chat/**
+        - /actuator/health/**
+        - /actuator/info
+      public-get-path-patterns:
+        - /api/v1/auth/csrf
+        - /api/v1/legal-documents
+        - /api/v1/legal-documents/**
+        - /api/v1/geography/**
+        - /api/v1/catalog/**
+        - /api/v1/inventory/items
+        - /api/v1/recommendations/home
+        - /api/v1/recommendations/products/*/similar
+        - /api/v1/recommendations/products/*/also-bought
+        - /api/v1/presence/users/*
+        - /api/v1/promotions/flash-sales/active
+        - /api/v1/promotions/flash-sales/slots
+        - /api/v1/promotions/vouchers/summary
+        - /api/v1/promotions/banners
+        - /api/v1/promotions/campaigns
+        - /api/v1/promotions/campaigns/*
+        - /api/v1/promotions/campaigns/*/vouchers
+        - /api/v1/promotions/shop-vouchers/merchant/*
+        - /api/v1/payments/vnpay/return
+        - /api/v1/payments/vnpay/ipn
+      public-post-path-patterns:
+        - /api/v1/auth/login
+        - /api/v1/auth/social-login
+        - /api/v1/auth/refresh
+        - /api/v1/registrations/**
+        - /api/v1/security/password-reset-requests
+        - /api/v1/security/password-reset
+        - /api/v1/feedbacks
+        - /api/v1/kyc/webhooks/shufti
+        - /api/v1/payments/webhooks/**
+        - /api/v1/payments/vnpay/ipn
+        - /api/v1/shipping/webhooks/carrier
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    "[com.aionn]": ${LOG_LEVEL:INFO}

@@ -1,0 +1,102 @@
+package com.aionn.gateway;
+
+import com.aionn.gateway.config.GatewaySecurityProperties;
+import com.aionn.gateway.filter.IdentityRelayGlobalFilter;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import org.junit.jupiter.api.Test;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
+import org.springframework.mock.web.server.MockServerWebExchange;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class IdentityRelayGlobalFilterTest {
+
+    private static final String SECRET = "test-secret-test-secret-test-secret-123456";
+    private final IdentityRelayGlobalFilter filter = new IdentityRelayGlobalFilter(new GatewaySecurityProperties(
+            "aionn-identity", SECRET, true,
+            List.of("/ucp/**", "/.well-known/ucp"),
+            List.of("/api/v1/catalog/**"),
+            List.of("/api/v1/auth/login")));
+
+    @Test
+    void stripsSpoofedHeadersAndInjectsVerifiedIdentity() {
+        String token = Jwts.builder()
+                .subject("user-123")
+                .id("jti-1")
+                .claim("sid", "session-1")
+                .claim("roles", List.of("BUYER", "SELLER"))
+                .claim("email", "buyer@example.com")
+                .issuer("aionn-identity")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 60_000))
+                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)), Jwts.SIG.HS256)
+                .compact();
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
+                .get("/api/v1/orders")
+                .header("Authorization", "Bearer " + token)
+                .header("X-User-Id", "attacker")
+                .header("X-User-Roles", "ADMIN")
+                .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+        GatewayFilterChain chain = ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        };
+
+        filter.filter(exchange, chain).block();
+
+        ServerWebExchange result = forwarded.get();
+        assertEquals("user-123", result.getRequest().getHeaders().getFirst("X-User-Id"));
+        assertEquals("BUYER,SELLER", result.getRequest().getHeaders().getFirst("X-User-Roles"));
+        assertEquals("session-1", result.getRequest().getHeaders().getFirst("X-Session-Id"));
+        assertEquals("buyer@example.com", result.getRequest().getHeaders().getFirst("X-User-Email"));
+    }
+
+    @Test
+    void rejectsInvalidTokenOnProtectedRoute() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
+                .get("/api/v1/orders")
+                .header("Authorization", "Bearer not-a-jwt")
+                .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+        GatewayFilterChain chain = ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        };
+
+        filter.filter(exchange, chain).block();
+
+        assertNull(forwarded.get());
+        assertEquals(HttpStatus.UNAUTHORIZED, exchange.getResponse().getStatusCode());
+    }
+
+    @Test
+    void allowsPublicRouteAndStillStripsIdentityHeaders() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
+                .get("/api/v1/catalog/products")
+                .header("X-User-Id", "attacker")
+                .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+        GatewayFilterChain chain = ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        };
+
+        filter.filter(exchange, chain).block();
+
+        assertTrue(forwarded.get() != null);
+        assertNull(forwarded.get().getRequest().getHeaders().getFirst("X-User-Id"));
+    }
+}
