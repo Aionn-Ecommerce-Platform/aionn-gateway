@@ -208,19 +208,19 @@ aionn:
         uri: lb://aionn-identity-service
         path: "/api/v1/kyc/**"
       - id: ucp-well-known
-        uri: `${UCP_URI:http://aionn-ucp:8081}
+        uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/.well-known/ucp"
       - id: ucp-v1
-        uri: `${UCP_URI:http://aionn-ucp:8081}
+        uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/ucp/v1/**"
       - id: ucp-mcp
-        uri: `${UCP_URI:http://aionn-ucp:8081}
+        uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/ucp/mcp"
       - id: ucp-schemas
-        uri: `${UCP_URI:http://aionn-ucp:8081}
+        uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/ucp/schemas/**"
       - id: ucp-catalog
-        uri: `${UCP_URI:http://aionn-ucp:8081}
+        uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/ucp/catalog/**"
       - id: chat-ws
         uri: lb://aionn-chat-service
