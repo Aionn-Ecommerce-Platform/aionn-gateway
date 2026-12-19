@@ -13,8 +13,9 @@ spring:
           httpclient:
             connect-timeout: 3000
             response-timeout: 30s
-  codec:
-    max-in-memory-size: 4MB
+  http:
+    codecs:
+      max-in-memory-size: 4MB
 
 eureka:
   client:
