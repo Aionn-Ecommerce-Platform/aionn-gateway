@@ -24,16 +24,8 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
-/**
- * Edge identity relay:
- * 1) always strips client-supplied identity headers (never trust downstream headers from the internet),
- * 2) validates Bearer JWTs (HS256, same secret/issuer as identity-service) on protected routes,
- * 3) re-injects trusted X-User-* headers for downstream services.
- */
 @Component
 public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
 
@@ -71,7 +63,8 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
 
         String authorization = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
         if (authorization == null || authorization.isBlank()) {
-            // Let the downstream service decide for endpoints with optional/other auth (e.g. UCP agent auth).
+            // Let the downstream service decide for endpoints with optional/other auth
+            // (e.g. UCP agent auth).
             return chain.filter(exchange.mutate().request(mutated.build()).build());
         }
         if (!authorization.startsWith("Bearer ")) {
