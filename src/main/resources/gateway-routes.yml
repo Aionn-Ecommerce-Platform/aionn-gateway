@@ -1,5 +1,3 @@
-# Gateway route inventory (generated from aionn-modulith-backend 72 controller mappings).
-# Paths preserve the monolith REST paths; each service owns its controller mappings.
 aionn:
   gateway:
     routes:
