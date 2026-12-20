@@ -153,4 +153,69 @@ class IdentityRelayGlobalFilterTest {
         assertNull(forwarded.get().getRequest().getHeaders().getFirst("X-User-Id"));
         assertNull(forwarded.get().getRequest().getHeaders().getFirst("X-User-Roles"));
     }
+
+    @Test
+    void relaysIdentityWithCaseInsensitiveBearerScheme() {
+        String token = Jwts.builder()
+                .subject("merchant-owner-2")
+                .id("jti-3")
+                .claim("roles", List.of("MERCHANT"))
+                .issuer("aionn-identity")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 60_000))
+                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)), Jwts.SIG.HS256)
+                .compact();
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
+                .get("/api/v1/catalog/merchants/me")
+                .header("Authorization", "bearer " + token)
+                .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+        GatewayFilterChain chain = ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        };
+
+        filter.filter(exchange, chain).block();
+
+        assertTrue(forwarded.get() != null);
+        assertEquals("merchant-owner-2", forwarded.get().getRequest().getHeaders().getFirst("X-User-Id"));
+        assertEquals("MERCHANT", forwarded.get().getRequest().getHeaders().getFirst("X-User-Roles"));
+    }
+
+    @Test
+    void missingSubjectStaysAnonymousOnPublicRouteButRejectedOnProtectedRoute() {
+        String token = Jwts.builder()
+                .id("jti-4")
+                .claim("roles", List.of("BUYER"))
+                .issuer("aionn-identity")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 60_000))
+                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)), Jwts.SIG.HS256)
+                .compact();
+        MockServerWebExchange publicExchange = MockServerWebExchange.from(MockServerHttpRequest
+                .get("/api/v1/catalog/merchants/me")
+                .header("Authorization", "Bearer " + token)
+                .header("X-User-Id", "attacker")
+                .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+        filter.filter(publicExchange, ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        }).block();
+        assertTrue(forwarded.get() != null);
+        assertNull(forwarded.get().getRequest().getHeaders().getFirst("X-User-Id"));
+        assertNull(forwarded.get().getRequest().getHeaders().getFirst("X-User-Roles"));
+
+        MockServerWebExchange protectedExchange = MockServerWebExchange.from(MockServerHttpRequest
+                .get("/api/v1/orders")
+                .header("Authorization", "Bearer " + token)
+                .build());
+        AtomicReference<ServerWebExchange> protectedForwarded = new AtomicReference<>();
+        filter.filter(protectedExchange, ex -> {
+            protectedForwarded.set(ex);
+            return Mono.empty();
+        }).block();
+        assertNull(protectedForwarded.get());
+        assertEquals(HttpStatus.UNAUTHORIZED, protectedExchange.getResponse().getStatusCode());
+    }
 }

@@ -68,7 +68,7 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
             // (e.g. UCP agent auth).
             return chain.filter(exchange.mutate().request(mutated.build()).build());
         }
-        if (!authorization.startsWith("Bearer ")) {
+        if (!authorization.regionMatches(true, 0, "Bearer ", 0, "Bearer ".length())) {
             if (publicRoute) {
                 return chain.filter(exchange.mutate().request(mutated.build()).build());
             }
@@ -82,6 +82,9 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
             String userId = claims.getSubject();
             String sessionId = claims.get("sid", String.class);
             if (userId == null || userId.isBlank()) {
+                if (publicRoute) {
+                    return chain.filter(exchange.mutate().request(mutated.build()).build());
+                }
                 return reject(exchange, HttpStatus.UNAUTHORIZED, "unauthorized", "Token subject missing");
             }
             mutated.header(HEADER_USER_ID, userId);
