@@ -55,4 +55,34 @@ class GatewayCorsConfigTest {
 
         assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
+
+    @Test
+    void doesNotAllowLocalhostWhenOriginsAreNotConfigured() {
+        CorsWebFilter filter = new GatewayCorsConfig().aionnCorsWebFilter("");
+        MockServerHttpRequest request = MockServerHttpRequest
+                .options("/api/v1/recommendations/home")
+                .header(HttpHeaders.ORIGIN, "http://localhost:3000")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.GET.name())
+                .build();
+        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+
+        filter.filter(exchange, ignored -> Mono.empty()).block();
+
+        assertThat(exchange.getResponse().getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN)).isNull();
+    }
+
+    @Test
+    void doesNotApplyCorsToActuatorPaths() {
+        CorsWebFilter filter = new GatewayCorsConfig().aionnCorsWebFilter("https://tuantranpro.id.vn");
+        MockServerHttpRequest request = MockServerHttpRequest
+                .options("/actuator/env")
+                .header(HttpHeaders.ORIGIN, "https://tuantranpro.id.vn")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.GET.name())
+                .build();
+        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+
+        filter.filter(exchange, ignored -> Mono.empty()).block();
+
+        assertThat(exchange.getResponse().getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN)).isNull();
+    }
 }

@@ -21,21 +21,27 @@ public class GatewayCorsConfig {
 
     @Bean
     public CorsWebFilter aionnCorsWebFilter(
-            @Value("${SECURITY_CORS_ALLOWED_ORIGINS:http://localhost:3000}") String allowedOrigins) {
-        CorsConfiguration configuration = new CorsConfiguration();
+            @Value("${SECURITY_CORS_ALLOWED_ORIGINS:}") String allowedOrigins) {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         List<String> origins = Arrays.stream(allowedOrigins.split(","))
                 .map(String::trim)
                 .filter(origin -> !origin.isBlank())
                 .toList();
-        configuration.setAllowedOrigins(origins.isEmpty() ? List.of("http://localhost:3000") : origins);
+        if (origins.isEmpty()) {
+            return new CorsWebFilter(source);
+        }
+
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(ALLOWED_METHODS);
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(EXPOSED_HEADERS);
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration("/api/**", configuration);
+        source.registerCorsConfiguration("/ucp/**", configuration);
+        source.registerCorsConfiguration("/.well-known/ucp", configuration);
         return new CorsWebFilter(source);
     }
 }
