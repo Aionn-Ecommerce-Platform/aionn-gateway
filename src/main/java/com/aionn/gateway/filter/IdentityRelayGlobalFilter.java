@@ -57,17 +57,21 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
             return reject(exchange, HttpStatus.NOT_FOUND, "not_found", "Route not available");
         }
 
-        if (!properties.enabled() || isPublic(request.getMethod(), path)) {
+        if (!properties.enabled()) {
             return chain.filter(exchange.mutate().request(mutated.build()).build());
         }
 
+        boolean publicRoute = isPublic(request.getMethod(), path);
         String authorization = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
         if (authorization == null || authorization.isBlank()) {
             // Let the downstream service decide for endpoints with optional/other auth
             // (e.g. UCP agent auth).
             return chain.filter(exchange.mutate().request(mutated.build()).build());
         }
-        if (!authorization.startsWith("Bearer ")) {
+        if (!authorization.regionMatches(true, 0, "Bearer ", 0, "Bearer ".length())) {
+            if (publicRoute) {
+                return chain.filter(exchange.mutate().request(mutated.build()).build());
+            }
             return reject(exchange, HttpStatus.UNAUTHORIZED, "unauthorized", "Invalid Authorization header");
         }
         String token = authorization.substring("Bearer ".length()).trim();
@@ -78,6 +82,9 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
             String userId = claims.getSubject();
             String sessionId = claims.get("sid", String.class);
             if (userId == null || userId.isBlank()) {
+                if (publicRoute) {
+                    return chain.filter(exchange.mutate().request(mutated.build()).build());
+                }
                 return reject(exchange, HttpStatus.UNAUTHORIZED, "unauthorized", "Token subject missing");
             }
             mutated.header(HEADER_USER_ID, userId);
@@ -96,6 +103,10 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
             return chain.filter(exchange.mutate().request(mutated.build()).build());
         } catch (JwtException | IllegalArgumentException | IllegalStateException ex) {
             log.debug("Rejected invalid gateway token: {}", ex.getMessage());
+            if (publicRoute) {
+                // Public routes still allow anonymous access, but never relay spoofed headers.
+                return chain.filter(exchange.mutate().request(mutated.build()).build());
+            }
             return reject(exchange, HttpStatus.UNAUTHORIZED, "unauthorized", "Invalid or expired access token");
         }
     }
