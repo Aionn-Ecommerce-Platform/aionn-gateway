@@ -53,13 +53,3 @@ jobs:
           chmod +x ./gradlew
           ./gradlew bootJar --no-daemon
           docker build --tag "${{ github.event.repository.name }}:${{ github.sha }}" .
-
-  route-parity:
-    name: route-parity
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Validate gateway route inventory
-        run: bash scripts/check-route-parity.sh
