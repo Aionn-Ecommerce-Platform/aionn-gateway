@@ -2,208 +2,208 @@ aionn:
   gateway:
     routes:
       - id: catalog-catalog-products-productId-variants-skuId-stock-alert
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/products/{productId}/variants/{skuId}/stock-alert/**"
       - id: ordering-admin-ordering-compensation-dead-letters
-        uri: lb://aionn-ordering-service
+        uri: "${AIONN_ORDERING_URI:lb://aionn-ordering-service}"
         path: "/api/v1/admin/ordering/compensation/dead-letters/**"
       - id: chat-chat-merchants-merchantId-auto-reply
-        uri: lb://aionn-chat-service
+        uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/api/v1/chat/merchants/{merchantId}/auto-reply/**"
       - id: payment-payments-admin-cod-reconciliations
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/admin/cod-reconciliations/**"
       - id: promotion-promotions-media-upload-signatures
-        uri: lb://aionn-promotion-service
+        uri: "${AIONN_PROMOTION_URI:lb://aionn-promotion-service}"
         path: "/api/v1/promotions/media/upload-signatures/**"
       - id: payment-payments-webhooks-stripe-connect
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/webhooks/stripe-connect/**"
       - id: catalog-catalog-media-upload-signatures
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/media/upload-signatures/**"
       - id: catalog-catalog-merchants-merchantId
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/merchants/{merchantId}/**"
       - id: notification-notifications-subscriptions-me
-        uri: lb://aionn-notification-service
+        uri: "${AIONN_NOTIFICATION_URI:lb://aionn-notification-service}"
         path: "/api/v1/notifications/subscriptions/me/**"
       - id: chat-chat-media-upload-signatures
-        uri: lb://aionn-chat-service
+        uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/api/v1/chat/media/upload-signatures/**"
       - id: catalog-catalog-attribute-templates
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/attribute-templates/**"
       - id: payment-payments-admin-analytics
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/admin/analytics/**"
       - id: promotion-promotions-shop-vouchers
-        uri: lb://aionn-promotion-service
+        uri: "${AIONN_PROMOTION_URI:lb://aionn-promotion-service}"
         path: "/api/v1/promotions/shop-vouchers/**"
       - id: identity-media-upload-signatures
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/media/upload-signatures/**"
       - id: notification-notifications-analytics
-        uri: lb://aionn-notification-service
+        uri: "${AIONN_NOTIFICATION_URI:lb://aionn-notification-service}"
         path: "/api/v1/notifications/analytics/**"
       - id: payment-payments-stripe-connect
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/stripe-connect/**"
       - id: ordering-admin-ordering-returns
-        uri: lb://aionn-ordering-service
+        uri: "${AIONN_ORDERING_URI:lb://aionn-ordering-service}"
         path: "/api/v1/admin/ordering/returns/**"
       - id: catalog-catalog-search-history
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/search-history/**"
       - id: inventory-inventory-reservations
-        uri: lb://aionn-inventory-service
+        uri: "${AIONN_INVENTORY_URI:lb://aionn-inventory-service}"
         path: "/api/v1/inventory/reservations/**"
       - id: promotion-promotions-flash-sales
-        uri: lb://aionn-promotion-service
+        uri: "${AIONN_PROMOTION_URI:lb://aionn-promotion-service}"
         path: "/api/v1/promotions/flash-sales/**"
       - id: inventory-inventory-warehouses
-        uri: lb://aionn-inventory-service
+        uri: "${AIONN_INVENTORY_URI:lb://aionn-inventory-service}"
         path: "/api/v1/inventory/warehouses/**"
       - id: promotion-promotions-campaigns
-        uri: lb://aionn-promotion-service
+        uri: "${AIONN_PROMOTION_URI:lb://aionn-promotion-service}"
         path: "/api/v1/promotions/campaigns/**"
       - id: inventory-inventory-transfers
-        uri: lb://aionn-inventory-service
+        uri: "${AIONN_INVENTORY_URI:lb://aionn-inventory-service}"
         path: "/api/v1/inventory/transfers/**"
       - id: promotion-promotions-vouchers
-        uri: lb://aionn-promotion-service
+        uri: "${AIONN_PROMOTION_URI:lb://aionn-promotion-service}"
         path: "/api/v1/promotions/vouchers/**"
       - id: catalog-catalog-categories
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/categories/**"
       - id: chat-chat-conversations
-        uri: lb://aionn-chat-service
+        uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/api/v1/chat/conversations/**"
       - id: notification-notifications-push
-        uri: lb://aionn-notification-service
+        uri: "${AIONN_NOTIFICATION_URI:lb://aionn-notification-service}"
         path: "/api/v1/notifications/push/**"
       - id: promotion-promotions-banners
-        uri: lb://aionn-promotion-service
+        uri: "${AIONN_PROMOTION_URI:lb://aionn-promotion-service}"
         path: "/api/v1/promotions/banners/**"
       - id: shipping-shipping-shipments
-        uri: lb://aionn-shipping-service
+        uri: "${AIONN_SHIPPING_URI:lb://aionn-shipping-service}"
         path: "/api/v1/shipping/shipments/**"
       - id: identity-auth-social-links
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/auth/social-links/**"
       - id: catalog-catalog-merchants
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/merchants/**"
       - id: payment-payments-merchant
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/merchant/**"
       - id: payment-payments-webhooks
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/webhooks/**"
       - id: shipping-shipping-webhooks
-        uri: lb://aionn-shipping-service
+        uri: "${AIONN_SHIPPING_URI:lb://aionn-shipping-service}"
         path: "/api/v1/shipping/webhooks/**"
       - id: identity-agent-identities
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/agent-identities/**"
       - id: catalog-catalog-products
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/products/**"
       - id: catalog-catalog-wishlist
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/wishlist/**"
       - id: ordering-ordering-returns
-        uri: lb://aionn-ordering-service
+        uri: "${AIONN_ORDERING_URI:lb://aionn-ordering-service}"
         path: "/api/v1/ordering/returns/**"
       - id: payment-payments-methods
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/methods/**"
       - id: shipping-shipping-address
-        uri: lb://aionn-shipping-service
+        uri: "${AIONN_SHIPPING_URI:lb://aionn-shipping-service}"
         path: "/api/v1/shipping/address/**"
       - id: identity-admin-feedbacks
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/admin/feedbacks/**"
       - id: inventory-inventory-items
-        uri: lb://aionn-inventory-service
+        uri: "${AIONN_INVENTORY_URI:lb://aionn-inventory-service}"
         path: "/api/v1/inventory/items/**"
       - id: identity-legal-documents
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/legal-documents/**"
       - id: ordering-ordering-orders
-        uri: lb://aionn-ordering-service
+        uri: "${AIONN_ORDERING_URI:lb://aionn-ordering-service}"
         path: "/api/v1/ordering/orders/**"
       - id: recommendation-recommendations
-        uri: lb://aionn-recommendation-service
+        uri: "${AIONN_RECOMMENDATION_URI:lb://aionn-recommendation-service}"
         path: "/api/v1/recommendations/**"
       - id: catalog-catalog-brands
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/brands/**"
       - id: payment-payments-vnpay
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/vnpay/**"
       - id: payment-admin-payouts
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/admin/payouts/**"
       - id: notification-notifications
-        uri: lb://aionn-notification-service
+        uri: "${AIONN_NOTIFICATION_URI:lb://aionn-notification-service}"
         path: "/api/v1/notifications/**"
       - id: ordering-ordering-cart
-        uri: lb://aionn-ordering-service
+        uri: "${AIONN_ORDERING_URI:lb://aionn-ordering-service}"
         path: "/api/v1/ordering/cart/**"
       - id: identity-registrations
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/registrations/**"
       - id: identity-kyc-webhooks
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/kyc/webhooks/**"
       - id: identity-admin-users
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/admin/users/**"
       - id: chat-chat-blocks
-        uri: lb://aionn-chat-service
+        uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/api/v1/chat/blocks/**"
       - id: identity-preferences
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/preferences/**"
       - id: identity-addresses
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/addresses/**"
       - id: identity-admin-kyc
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/admin/kyc/**"
       - id: identity-feedbacks
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/feedbacks/**"
       - id: identity-geography
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/geography/**"
       - id: identity-consents
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/consents/**"
       - id: payment-payments
-        uri: lb://aionn-payment-service
+        uri: "${AIONN_PAYMENT_URI:lb://aionn-payment-service}"
         path: "/api/v1/payments/**"
       - id: chat-presence
-        uri: lb://aionn-chat-service
+        uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/api/v1/presence/**"
       - id: identity-security
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/security/**"
       - id: identity-users-me
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/users/me/**"
       - id: catalog-catalog
-        uri: lb://aionn-catalog-service
+        uri: "${AIONN_CATALOG_URI:lb://aionn-catalog-service}"
         path: "/api/v1/catalog/**"
       - id: identity-auth
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/auth/**"
       - id: chat-chat
-        uri: lb://aionn-chat-service
+        uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/api/v1/chat/**"
       - id: identity-kyc
-        uri: lb://aionn-identity-service
+        uri: "${AIONN_IDENTITY_URI:lb://aionn-identity-service}"
         path: "/api/v1/kyc/**"
       - id: ucp-well-known
         uri: ${UCP_URI:http://aionn-ucp:8081}
@@ -221,5 +221,5 @@ aionn:
         uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/ucp/catalog/**"
       - id: chat-ws
-        uri: lb://aionn-chat-service
+        uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/ws/chat/**"
