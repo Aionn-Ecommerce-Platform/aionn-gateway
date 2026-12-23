@@ -118,7 +118,8 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
         if (matchesAny(path, properties.publicPathPatterns())) {
             return true;
         }
-        if (HttpMethod.GET.equals(method) && matchesAny(path, properties.publicGetPathPatterns())) {
+        if ((HttpMethod.GET.equals(method) || HttpMethod.HEAD.equals(method))
+                && matchesAny(path, properties.publicGetPathPatterns())) {
             return true;
         }
         return HttpMethod.POST.equals(method) && matchesAny(path, properties.publicPostPathPatterns());

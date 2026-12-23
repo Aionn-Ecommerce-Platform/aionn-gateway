@@ -119,6 +119,24 @@ class IdentityRelayGlobalFilterTest {
     }
 
     @Test
+    void allowsAnonymousHeadOnPublicGetRoute() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
+                .head("/api/v1/catalog/products")
+                .header("X-User-Id", "attacker")
+                .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+        GatewayFilterChain chain = ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        };
+
+        filter.filter(exchange, chain).block();
+
+        assertTrue(forwarded.get() != null);
+        assertNull(forwarded.get().getRequest().getHeaders().getFirst("X-User-Id"));
+    }
+
+    @Test
     void relaysVerifiedIdentityOnPublicRouteWhenValidBearerPresented() {
         String token = Jwts.builder()
                 .subject("merchant-owner-1")

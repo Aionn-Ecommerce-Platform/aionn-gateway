@@ -51,5 +51,23 @@ class GatewayRateLimitConfigTest {
         assertEquals(10, custom.replenishRate());
         assertEquals(20L, custom.burstCapacity());
         assertEquals(2, custom.requestedTokens());
+
+        GatewayRateLimitProperties overCapacity = new GatewayRateLimitProperties(true, 10, 20, 101);
+        assertEquals(20, overCapacity.requestedTokens());
+    }
+
+    @Test
+    void keysAgentTrafficByApiKeyFingerprintWithoutExposingTheKey() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
+                .get("/ucp/v1/catalog/search")
+                .header("X-UCP-Api-Key", "agent-secret-key")
+                .header(IdentityRelayGlobalFilter.HEADER_USER_ID, "  ")
+                .build());
+
+        String resolved = resolver.resolve(exchange).block();
+
+        assertEquals(30, resolved.length());
+        assertEquals("agent:", resolved.substring(0, 6));
+        assertEquals(false, resolved.contains("agent-secret-key"));
     }
 }

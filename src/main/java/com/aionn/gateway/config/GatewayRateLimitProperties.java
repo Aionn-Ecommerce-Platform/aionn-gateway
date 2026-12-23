@@ -13,5 +13,9 @@ public record GatewayRateLimitProperties(
         replenishRate = replenishRate <= 0 ? 50 : replenishRate;
         burstCapacity = burstCapacity <= 0 ? 100 : burstCapacity;
         requestedTokens = requestedTokens <= 0 ? 1 : requestedTokens;
+        if (requestedTokens > burstCapacity) {
+            // A token cost above the bucket capacity can never be satisfied by the limiter.
+            requestedTokens = (int) Math.min(Integer.MAX_VALUE, burstCapacity);
+        }
     }
 }
