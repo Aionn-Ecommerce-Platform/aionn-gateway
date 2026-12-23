@@ -83,6 +83,24 @@ class IdentityRelayGlobalFilterTest {
     }
 
     @Test
+    void rejectsMissingTokenOnProtectedRoute() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
+                .get("/api/v1/orders")
+                .header("X-User-Id", "attacker")
+                .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+        GatewayFilterChain chain = ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        };
+
+        filter.filter(exchange, chain).block();
+
+        assertNull(forwarded.get());
+        assertEquals(HttpStatus.UNAUTHORIZED, exchange.getResponse().getStatusCode());
+    }
+
+    @Test
     void allowsPublicRouteAndStillStripsIdentityHeaders() {
         MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
                 .get("/api/v1/catalog/products")

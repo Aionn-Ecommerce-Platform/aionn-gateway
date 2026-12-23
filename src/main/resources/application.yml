@@ -16,6 +16,11 @@ spring:
   http:
     codecs:
       max-in-memory-size: 4MB
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_LOCAL_PORT:6379}
+      password: ${REDIS_PASSWORD:}
 
 eureka:
   client:
@@ -30,6 +35,11 @@ eureka:
 
 aionn:
   gateway:
+    rate-limit:
+      enabled: ${GATEWAY_RATE_LIMIT_ENABLED:true}
+      replenish-rate: ${GATEWAY_RATE_LIMIT_REPLENISH_RATE:50}
+      burst-capacity: ${GATEWAY_RATE_LIMIT_BURST_CAPACITY:100}
+      requested-tokens: ${GATEWAY_RATE_LIMIT_REQUESTED_TOKENS:1}
     security:
       enabled: ${GATEWAY_AUTH_ENABLED:true}
       issuer: ${IDENTITY_JWT_ISSUER:aionn-identity}
