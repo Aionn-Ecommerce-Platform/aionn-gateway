@@ -64,9 +64,12 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
         boolean publicRoute = isPublic(request.getMethod(), path);
         String authorization = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
         if (authorization == null || authorization.isBlank()) {
-            // Let the downstream service decide for endpoints with optional/other auth
-            // (e.g. UCP agent auth).
-            return chain.filter(exchange.mutate().request(mutated.build()).build());
+            // Public routes stay anonymous; every other route requires a bearer token at the edge
+            // (UCP routes authenticate with the agent API key and are listed as public paths).
+            if (publicRoute) {
+                return chain.filter(exchange.mutate().request(mutated.build()).build());
+            }
+            return reject(exchange, HttpStatus.UNAUTHORIZED, "unauthorized", "Missing Authorization header");
         }
         if (!authorization.regionMatches(true, 0, "Bearer ", 0, "Bearer ".length())) {
             if (publicRoute) {
@@ -115,7 +118,8 @@ public class IdentityRelayGlobalFilter implements GlobalFilter, Ordered {
         if (matchesAny(path, properties.publicPathPatterns())) {
             return true;
         }
-        if (HttpMethod.GET.equals(method) && matchesAny(path, properties.publicGetPathPatterns())) {
+        if ((HttpMethod.GET.equals(method) || HttpMethod.HEAD.equals(method))
+                && matchesAny(path, properties.publicGetPathPatterns())) {
             return true;
         }
         return HttpMethod.POST.equals(method) && matchesAny(path, properties.publicPostPathPatterns());

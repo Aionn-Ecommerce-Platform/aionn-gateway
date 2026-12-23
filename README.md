@@ -78,8 +78,9 @@ Service map:
 - Strips client-supplied identity headers (`X-User-Id`, `X-User-Roles`, `X-User-Email`, `X-User-Permissions`, `X-Session-Id`, `X-Gateway-Signature`) so they cannot be spoofed.
 - Verifies a `Bearer` access token when present using `IDENTITY_JWT_ISSUER` and the HMAC secret `GATEWAY_JWT_SECRET`, then relays claims downstream as `X-User-Id` (subject), `X-Session-Id` (`sid`), `X-User-Roles`, `X-User-Permissions`, and `X-User-Email`.
   - Public routes (configured in `aionn.gateway.security`) allow anonymous access; invalid tokens on public routes are treated as anonymous and identity headers are still stripped.
-  - Protected routes return `401` with a JSON error envelope for invalid/expired tokens or a missing subject.
-  - Requests without an `Authorization` header pass through for downstream services to authorize.
+  - Protected routes require a valid `Bearer` token: a missing `Authorization` header, an invalid/expired token, or a token without a subject returns `401` with a JSON error envelope.
+  - Public GET patterns also allow anonymous `HEAD` requests (for example health checks and catalog metadata).
+- Applies Redis-backed token-bucket rate limiting (`RequestRateLimiter` + `RedisRateLimiter`) to every route, keyed by the verified user id, then the UCP agent API-key fingerprint, then the client IP (so agents behind shared egress do not share one budget). Exceeding the limit returns `429`; disable with `GATEWAY_RATE_LIMIT_ENABLED=false`.
 - Blocks `/internal/**` and `/actuator/**` paths from being proxied to downstream services.
 - Exposes health, info, metrics, and Prometheus endpoints through Spring Boot Actuator and publishes OpenTelemetry traces over OTLP.
 
@@ -116,6 +117,13 @@ Each backend service route uses an environment-overridable URI. The defaults tar
 | `IDENTITY_JWT_ISSUER` | `aionn-identity` | Expected JWT issuer |
 | `GATEWAY_JWT_SECRET` | empty | HMAC secret for access token verification; required when auth is enabled |
 | `SECURITY_CORS_ALLOWED_ORIGINS` | empty | Comma-separated list of allowed browser origins |
+| `REDIS_HOST` | `localhost` | Redis host used by the rate limiter |
+| `REDIS_LOCAL_PORT` | `6379` | Redis port used by the rate limiter |
+| `REDIS_PASSWORD` | empty | Redis password used by the rate limiter |
+| `GATEWAY_RATE_LIMIT_ENABLED` | `true` | Enable Redis token-bucket rate limiting on all routes |
+| `GATEWAY_RATE_LIMIT_REPLENISH_RATE` | `50` | Tokens replenished per second per key |
+| `GATEWAY_RATE_LIMIT_BURST_CAPACITY` | `100` | Maximum bucket size per key |
+| `GATEWAY_RATE_LIMIT_REQUESTED_TOKENS` | `1` | Tokens consumed per request (clamped to burst capacity) |
 | `UCP_URI` | `http://aionn-ucp:8081` | Base URI of the standalone UCP adapter |
 | `OTEL_TRACES_SAMPLER_PROBABILITY` | `1.0` | Trace sampling probability |
 | `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | `http://localhost:4318/v1/traces` | OTLP trace exporter endpoint |
@@ -151,7 +159,13 @@ docker run --rm -p 8080:8080 \
   -e EUREKA_URL=http://host.docker.internal:8761/eureka/ \
   -e GATEWAY_JWT_SECRET=<secret> \
   -e SECURITY_CORS_ALLOWED_ORIGINS=http://localhost:3000 \
+  -e REDIS_HOST=host.docker.internal \
+  -e REDIS_LOCAL_PORT=6379 \
+  -e REDIS_PASSWORD=<redis-password> \
   aionn-gateway
+
+# Without a reachable Redis instance, disable the limiter explicitly:
+#   -e GATEWAY_RATE_LIMIT_ENABLED=false
 ```
 
 ## Adding or changing a route
