@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """Generates the controller route inventory used by RouteParityTest.
 
-Usage (from the workspace root that contains services/ and gateway/):
-    python generate-route-inventory.py [services_dir] [output_file]
+Run this script from a checkout where ``services/`` sits next to ``gateway/`` (the workspace or
+microservices root). The output location is fixed relative to this script; the script accepts no
+path arguments.
 
-Output format: one line per controller handler: <service>|<HTTP methods>|<full path>
-Only handlers served under /api/v1 are listed (internal/admin actuator endpoints are out of scope).
+Output format: one line per controller handler: <service>|<HTTP method>|<full path>
+Only handlers served under /api are listed (internal endpoints are out of scope).
 """
 import os
 import re
-import sys
 
 CLASS_MAPPING = re.compile(r'@RequestMapping\s*\(([^)]*)\)', re.S)
 STRING_LITERAL = re.compile(r'"([^"]+)"')
@@ -46,7 +46,7 @@ def join_paths(base, sub):
     sub = sub.strip()
     if not sub:
         return base or '/'
-    if sub.startswith('/api/') or sub.startswith('/internal/'):
+    if sub.startswith(('/api/', '/internal/')):
         return sub
     if not base.startswith('/'):
         base = '/' + base
@@ -80,9 +80,8 @@ def parse_controller(path, service):
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     workspace = os.path.abspath(os.path.join(here, '..', '..'))
-    services_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(workspace, 'services')
-    out_file = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
-        here, '..', 'src', 'test', 'resources', 'route-parity', 'controller-routes.txt')
+    services_dir = os.path.join(workspace, 'services')
+    out_file = os.path.join(here, '..', 'src', 'test', 'resources', 'route-parity', 'controller-routes.txt')
     lines = []
     for dirname, service in sorted(SERVICE_BY_DIR.items()):
         root = os.path.join(services_dir, dirname, 'src', 'main', 'java')
