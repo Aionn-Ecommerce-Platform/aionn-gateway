@@ -7,6 +7,9 @@ import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+
+import java.util.Locale;
 
 @Configuration
 public class GatewayRoutesConfig {
@@ -26,18 +29,24 @@ public class GatewayRoutesConfig {
                     "Gateway rate limiting is enabled but no KeyResolver/RedisRateLimiter bean is available");
         }
         for (GatewayRouteProperties.RouteSpec spec : properties.routes()) {
-            if (rateLimitEnabled) {
-                routes.route(spec.id(), predicate -> predicate.path(spec.path())
-                        .filters(f -> f.requestRateLimiter()
-                                .rateLimiter(RedisRateLimiter.class, c -> c
-                                        .setReplenishRate(rateLimitProperties.replenishRate())
-                                        .setBurstCapacity(rateLimitProperties.burstCapacity())
-                                        .setRequestedTokens(rateLimitProperties.requestedTokens()))
-                                .configure(c -> c.setKeyResolver(resolver)))
-                        .uri(spec.uri()));
-            } else {
-                routes.route(spec.id(), predicate -> predicate.path(spec.path()).uri(spec.uri()));
-            }
+            routes.route(spec.id(), predicate -> {
+                var pathSpec = predicate.path(spec.path());
+                var routeSpec = spec.methods().isEmpty()
+                        ? pathSpec
+                        : pathSpec.and().method(spec.methods().stream()
+                                .map(method -> HttpMethod.valueOf(method.toUpperCase(Locale.ROOT)))
+                                .toArray(HttpMethod[]::new));
+                if (rateLimitEnabled) {
+                    return routeSpec.filters(f -> f.requestRateLimiter()
+                                    .rateLimiter(RedisRateLimiter.class, c -> c
+                                            .setReplenishRate(rateLimitProperties.replenishRate())
+                                            .setBurstCapacity(rateLimitProperties.burstCapacity())
+                                            .setRequestedTokens(rateLimitProperties.requestedTokens()))
+                                    .configure(c -> c.setKeyResolver(resolver)))
+                            .uri(spec.uri());
+                }
+                return routeSpec.uri(spec.uri());
+            });
         }
         return routes.build();
     }

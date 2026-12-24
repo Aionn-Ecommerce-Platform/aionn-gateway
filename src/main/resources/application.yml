@@ -47,14 +47,14 @@ aionn:
       public-path-patterns:
         - /ucp/**
         - /.well-known/ucp
-        - /.well-known/oauth-authorization-server
-        - /.well-known/openid-configuration
-        - /.well-known/oauth-protected-resource
-        - /.well-known/oauth-protected-resource/**
         - /ws/chat/**
         - /actuator/health/**
         - /actuator/info
       public-get-path-patterns:
+        - /.well-known/oauth-authorization-server
+        - /.well-known/openid-configuration
+        - /.well-known/oauth-protected-resource
+        - /.well-known/oauth-protected-resource/**
         - /api/v1/auth/csrf
         - /api/v1/legal-documents
         - /api/v1/legal-documents/**
