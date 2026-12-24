@@ -11,6 +11,10 @@ public record GatewayRouteProperties(List<RouteSpec> routes) {
         routes = routes == null ? List.of() : List.copyOf(routes);
     }
 
-    public record RouteSpec(String id, String uri, String path) {
+    public record RouteSpec(String id, String uri, String path, List<String> methods) {
+
+        public RouteSpec {
+            methods = methods == null ? List.of() : List.copyOf(methods);
+        }
     }
 }

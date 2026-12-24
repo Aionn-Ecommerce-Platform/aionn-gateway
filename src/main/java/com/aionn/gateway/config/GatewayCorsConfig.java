@@ -42,6 +42,10 @@ public class GatewayCorsConfig {
         source.registerCorsConfiguration("/api/**", configuration);
         source.registerCorsConfiguration("/ucp/**", configuration);
         source.registerCorsConfiguration("/.well-known/ucp", configuration);
+        source.registerCorsConfiguration("/.well-known/oauth-authorization-server", configuration);
+        source.registerCorsConfiguration("/.well-known/openid-configuration", configuration);
+        source.registerCorsConfiguration("/.well-known/oauth-protected-resource", configuration);
+        source.registerCorsConfiguration("/.well-known/oauth-protected-resource/**", configuration);
         return new CorsWebFilter(source);
     }
 }
