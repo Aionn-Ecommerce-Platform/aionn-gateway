@@ -53,7 +53,7 @@ flowchart LR
 
 Service map:
 
-- `aionn-gateway` (`SERVER_PORT`, default `8080`): the only public edge for `/api/v1/**`, `/ws/chat/**`, and UCP routes (`/.well-known/ucp`, `/ucp/v1/**`, `/ucp/mcp`, `/ucp/schemas/**`, `/ucp/catalog/**`).
+- `aionn-gateway` (`SERVER_PORT`, default `8080`): the only public edge for `/api/v1/**`, `/ws/chat/**`, and UCP routes (`/.well-known/ucp`, `/ucp/v1/**`, `/ucp/mcp`, `/ucp/schemas/**`, `/ucp/catalog/**`, `/ucp/oauth2/**`, `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/**`).
 - `aionn-discovery` (Eureka): service registry used in local Docker Compose; services register there and the gateway resolves the default `lb://aionn-*-service` upstreams through it. It is not deployed to Kubernetes; there, Kubernetes Service DNS and readiness probes provide service discovery and load balancing.
 - Backend microservices:
   - `identity-service`: authentication, JWT/refresh sessions, users, addresses, KYC, agent identities.
@@ -66,20 +66,20 @@ Service map:
   - `notification-service`: email/SMS/push notifications and subscriptions.
   - `recommendation-service`: home and product recommendations.
   - `chat-service`: buyer/merchant chat, presence, and the `/ws/chat/**` WebSocket endpoint.
-- `aionn-ucp`: standalone UCP adapter addressed through `UCP_URI`. The gateway proxies `/.well-known/ucp`, `/ucp/v1/**`, `/ucp/mcp`, `/ucp/schemas/**`, and `/ucp/catalog/**` to it directly through the configured URL (not through Eureka); the adapter exposes the UCP REST API and a Streamable HTTP MCP endpoint, and calls the commerce backend over internal gRPC/HTTP.
+- `aionn-ucp`: standalone UCP adapter addressed through `UCP_URI`. The gateway proxies `/.well-known/ucp`, `/ucp/v1/**`, `/ucp/mcp`, `/ucp/schemas/**`, `/ucp/catalog/**`, the OAuth endpoints `/ucp/oauth2/**` and the OAuth discovery documents (`/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/**`) to it directly through the configured URL (not through Eureka); the adapter exposes the UCP REST API, the OAuth 2.0 authorization server for identity linking, and a Streamable HTTP MCP endpoint, and calls the commerce backend over internal gRPC/HTTP.
 - Data ownership: each service owns its own PostgreSQL database and credentials with its own Flyway migrations; databases are never shared between services.
 
 ## What it does
 
 - Routes `/api/v1/**` requests to the upstream configured for each service via `AIONN_*_URI`: local default is `lb://aionn-*-service` through Eureka; Kubernetes overrides them with `http://aionn-*-service:<port>` direct Kubernetes Services, preserving the monolith REST paths.
-- Routes UCP traffic to the standalone UCP adapter (`UCP_URI`): `/.well-known/ucp`, `/ucp/v1/**`, `/ucp/mcp`, `/ucp/schemas/**`, and `/ucp/catalog/**`.
+- Routes UCP traffic to the standalone UCP adapter (`UCP_URI`): `/.well-known/ucp`, `/ucp/v1/**`, `/ucp/mcp`, `/ucp/schemas/**`, `/ucp/catalog/**`, `/ucp/oauth2/**`, `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/**` (the discovery routes accept `GET`/`HEAD` only).
 - Routes chat WebSocket traffic at `/ws/chat/**` through `AIONN_CHAT_URI` (local `lb://aionn-chat-service`, Kubernetes `http://aionn-chat-service:8090`).
-- Applies CORS for `/api/**`, `/ucp/**`, and `/.well-known/ucp` from `SECURITY_CORS_ALLOWED_ORIGINS` (credentials enabled, all headers allowed, exposes `X-Request-Id` and `Idempotent-Replay`).
+- Applies CORS for `/api/**`, `/ucp/**`, `/.well-known/ucp` and the OAuth discovery documents (`/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/**`) from `SECURITY_CORS_ALLOWED_ORIGINS` (credentials enabled, all headers allowed, exposes `X-Request-Id` and `Idempotent-Replay`).
 - Strips client-supplied identity headers (`X-User-Id`, `X-User-Roles`, `X-User-Email`, `X-User-Permissions`, `X-Session-Id`, `X-Gateway-Signature`) so they cannot be spoofed.
 - Verifies a `Bearer` access token when present using `IDENTITY_JWT_ISSUER` and the HMAC secret `GATEWAY_JWT_SECRET`, then relays claims downstream as `X-User-Id` (subject), `X-Session-Id` (`sid`), `X-User-Roles`, `X-User-Permissions`, and `X-User-Email`.
   - Public routes (configured in `aionn.gateway.security`) allow anonymous access; invalid tokens on public routes are treated as anonymous and identity headers are still stripped.
   - Protected routes require a valid `Bearer` token: a missing `Authorization` header, an invalid/expired token, or a token without a subject returns `401` with a JSON error envelope.
-  - Public GET patterns also allow anonymous `HEAD` requests (for example health checks and catalog metadata).
+  - Public GET patterns also allow anonymous `HEAD` requests (for example health checks, catalog metadata and the OAuth discovery documents `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/**`). UCP OAuth endpoints under `/ucp/oauth2/**` are public because they authenticate the client or the signed-in customer themselves.
 - Applies Redis-backed token-bucket rate limiting (`RequestRateLimiter` + `RedisRateLimiter`) to every route, keyed by the verified user id, then the UCP agent API-key fingerprint, then the client IP (so agents behind shared egress do not share one budget). Exceeding the limit returns `429`; disable with `GATEWAY_RATE_LIMIT_ENABLED=false`.
 - Blocks `/internal/**` and `/actuator/**` paths from being proxied to downstream services.
 - Exposes health, info, metrics, and Prometheus endpoints through Spring Boot Actuator and publishes OpenTelemetry traces over OTLP.
@@ -129,7 +129,7 @@ Each backend service route uses an environment-overridable URI. The defaults tar
 | `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | `http://localhost:4318/v1/traces` | OTLP trace exporter endpoint |
 | `LOG_LEVEL` | `INFO` | `com.aionn` log level |
 
-Public endpoint patterns live in `src/main/resources/application.yml` under `aionn.gateway.security` (`public-path-patterns`, `public-get-path-patterns`, `public-post-path-patterns`).
+Public endpoint patterns live in `src/main/resources/application.yml` under `aionn.gateway.security` (`public-path-patterns`, `public-get-path-patterns`, `public-post-path-patterns`). Route entries in `gateway-routes.yml` also accept an optional `methods` list (for example `methods: [GET, HEAD]` for the discovery metadata routes), which constrains the gateway predicate to those HTTP methods.
 
 ## Observability
 
@@ -171,5 +171,5 @@ docker run --rm -p 8080:8080 \
 ## Adding or changing a route
 
 1. Update the service controller and its mapping.
-2. Add or update the route entry (`id`, `uri`, `path`) in `src/main/resources/gateway-routes.yml`. For existing backend services, reuse the service's `AIONN_*_URI` placeholder so local Eureka (`lb://`) and Kubernetes Service URLs both work. For a new service, add a new `AIONN_*_URI` variable with an `lb://` default and provide its Kubernetes Service URL in the Kubernetes gateway manifest.
+2. Add or update the route entry (`id`, `uri`, `path`, optional `methods`) in `src/main/resources/gateway-routes.yml`. For existing backend services, reuse the service's `AIONN_*_URI` placeholder so local Eureka (`lb://`) and Kubernetes Service URLs both work. For a new service, add a new `AIONN_*_URI` variable with an `lb://` default and provide its Kubernetes Service URL in the Kubernetes gateway manifest.
 3. If the endpoint is public, add it to the appropriate `public-*` pattern list in `src/main/resources/application.yml`.
