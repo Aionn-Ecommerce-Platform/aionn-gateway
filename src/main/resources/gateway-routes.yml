@@ -220,6 +220,15 @@ aionn:
       - id: ucp-catalog
         uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/ucp/catalog/**"
+      - id: ucp-oauth2
+        uri: ${UCP_URI:http://aionn-ucp:8081}
+        path: "/ucp/oauth2/**"
+      - id: ucp-oauth-authorization-server
+        uri: ${UCP_URI:http://aionn-ucp:8081}
+        path: "/.well-known/oauth-authorization-server"
+      - id: ucp-oauth-protected-resource
+        uri: ${UCP_URI:http://aionn-ucp:8081}
+        path: "/.well-known/oauth-protected-resource"
       - id: chat-ws
         uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/ws/chat/**"

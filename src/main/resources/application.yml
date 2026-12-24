@@ -47,6 +47,8 @@ aionn:
       public-path-patterns:
         - /ucp/**
         - /.well-known/ucp
+        - /.well-known/oauth-authorization-server
+        - /.well-known/oauth-protected-resource
         - /ws/chat/**
         - /actuator/health/**
         - /actuator/info
