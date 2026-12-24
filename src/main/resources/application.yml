@@ -48,7 +48,9 @@ aionn:
         - /ucp/**
         - /.well-known/ucp
         - /.well-known/oauth-authorization-server
+        - /.well-known/openid-configuration
         - /.well-known/oauth-protected-resource
+        - /.well-known/oauth-protected-resource/**
         - /ws/chat/**
         - /actuator/health/**
         - /actuator/info

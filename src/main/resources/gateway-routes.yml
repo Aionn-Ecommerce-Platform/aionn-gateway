@@ -226,9 +226,15 @@ aionn:
       - id: ucp-oauth-authorization-server
         uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/.well-known/oauth-authorization-server"
+      - id: ucp-oauth-openid-configuration
+        uri: ${UCP_URI:http://aionn-ucp:8081}
+        path: "/.well-known/openid-configuration"
       - id: ucp-oauth-protected-resource
         uri: ${UCP_URI:http://aionn-ucp:8081}
         path: "/.well-known/oauth-protected-resource"
+      - id: ucp-oauth-protected-resource-path
+        uri: ${UCP_URI:http://aionn-ucp:8081}
+        path: "/.well-known/oauth-protected-resource/**"
       - id: chat-ws
         uri: "${AIONN_CHAT_URI:lb://aionn-chat-service}"
         path: "/ws/chat/**"
